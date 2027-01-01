@@ -27,6 +27,13 @@ public class BinaryDeserializeContext
         return item.Objects ?? item.ReadObjects(reader, this);
     }
 
+    /// <summary>The elements of an item of plain bytes; null for an item of any other type.</summary>
+    internal byte[]? GetBytes(ulong pointer, HavokBinaryReader reader)
+    {
+        IndexItem item = _items[(int)pointer];
+        return item.IsBytes ? item.ReadBytes(reader) : null;
+    }
+
     public void AddItem(HavokType type, IndexItem.ItemKind kind, long offset, int count)
     {
         _items.Add(new IndexItem(type, kind, offset, count));

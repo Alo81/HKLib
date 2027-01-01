@@ -53,6 +53,25 @@ public class IndexItem
         return Objects;
     }
 
+    /// <summary>
+    /// Whether the elements are plain unsigned bytes. Such an item (an animation's data has hundreds of thousands) is read
+    /// with <see cref="ReadBytes"/>, without an object for each byte.
+    /// </summary>
+    internal bool IsBytes => Type is { Kind: HavokType.TypeKind.Int } && Type.Type == typeof(byte) &&
+                             (Type.Format >> 10) / 8 == 1 && (Type.Format & 0x200) == 0;
+
+    private byte[]? _bytes;
+
+    /// <summary>The elements of an item of plain bytes (see <see cref="IsBytes"/>), read once.</summary>
+    internal byte[] ReadBytes(HavokBinaryReader reader)
+    {
+        if (_bytes is not null) return _bytes;
+        reader.StepIn(Offset);
+        _bytes = reader.ReadBytes(Count);
+        reader.StepOut();
+        return _bytes;
+    }
+
     /// <summary>Whether the item's data has been written (items written inline after their owner are skipped later).</summary>
     public bool Written { get; private set; }
 

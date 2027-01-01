@@ -292,6 +292,12 @@ internal class ArrayFormatHandler<T> : ArrayFormatHandler
     private static void PopulateListFromPointer(HavokBinaryReader reader, List<T> list, ulong pointer,
         BinaryDeserializeContext context)
     {
+        if (list is List<byte> byteList && context.GetBytes(pointer, reader) is { } bytes)
+        {
+            byteList.AddRange(bytes);
+            return;
+        }
+
         object[] elements = context.GetItem(pointer, reader);
         foreach (object element in elements)
         {

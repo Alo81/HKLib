@@ -171,6 +171,8 @@ public class HavokBinarySerializer : HavokSerializer
         List<IHavokObject> havokObjects = new();
         for (int i = 1; i < context.Items.Count; i++)
         {
+            if (context.GetBytes((ulong)i, reader) is not null) continue; // plain bytes hold no objects
+
             object[] objects = context.GetItem((ulong)i, reader);
             foreach (object obj in objects)
             {
